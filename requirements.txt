@@ -1,0 +1,5 @@
+# O pipeline principal (src/) usa apenas a biblioteca padrão do Python 3.10+.
+# As dependências abaixo são necessárias apenas para reexecutar o notebook
+# em notebooks/demo.ipynb (os outputs já estão salvos na entrega).
+jupyter
+nbconvert

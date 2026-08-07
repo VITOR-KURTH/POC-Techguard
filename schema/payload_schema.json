@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EnvironmentalAlertPayload",
+  "description": "Payload padronizado para leituras ambientais e alertas transmitidos via arquitetura LoRa/Meshtastic, com referência conceitual à arquitetura LoRaWAN (Development of a smart sensing unit for LoRaWAN-based IoT flood monitoring and warning system in catchment areas, 2023).",
+  "type": "object",
+  "required": [
+    "device_id",
+    "timestamp",
+    "latitude",
+    "longitude",
+    "sensor_type",
+    "sensor_value",
+    "unit",
+    "risk_level",
+    "alert_message",
+    "source"
+  ],
+  "properties": {
+    "device_id": {
+      "type": "string",
+      "description": "Identificador único do dispositivo/nó (equivalente a node_name no ecossistema Meshtastic)."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Data e hora da leitura em formato ISO 8601 (UTC)."
+    },
+    "latitude": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+    },
+    "longitude": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+    },
+    "altitude_m": {
+      "type": ["number", "null"],
+      "description": "Altitude opcional do ponto monitorado, em metros."
+    },
+    "sensor_type": {
+      "type": "string",
+      "enum": ["rain_gauge", "water_level", "humidity", "pressure", "satellite", "water_utility", "simulation"],
+      "description": "Tipo de sensor ou fonte de dado."
+    },
+    "sensor_value": {
+      "type": "number",
+      "description": "Valor medido pelo sensor."
+    },
+    "unit": {
+      "type": "string",
+      "description": "Unidade do valor medido (ex: mm, cm, %, hPa)."
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": ["safe", "attention", "alert", "critical"],
+      "description": "Nível de risco classificado a partir da regra de negócio do pipeline."
+    },
+    "alert_message": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Mensagem curta de alerta, dimensionada para envio via rede Meshtastic (limite prático de payload LoRa)."
+    },
+    "source": {
+      "type": "string",
+      "enum": ["hardware_real", "simulacao", "dado_sintetico", "csv", "api_mockada", "entrada_manual"],
+      "description": "Origem do dado, conforme critério obrigatório da atividade."
+    },
+    "model_reference": {
+      "type": ["string", "null"],
+      "description": "Campo de extensão: referência ao modelo de origem dos dados sintéticos (ex: 'U-RNN nowcasting - Americas TechGuard'), quando aplicável."
+    }
+  }
+}

@@ -1,0 +1,266 @@
+[
+  {
+    "device_id": "node-blu-urnn-nowcast",
+    "horizon_min": 0,
+    "risk_level": "safe",
+    "rota": [
+      "sensor-origem",
+      "repetidor-01",
+      "repetidor-02",
+      "gateway-mqtt"
+    ],
+    "num_nos_utilizados": 4,
+    "saltos": [
+      {
+        "de": "sensor-origem",
+        "para": "repetidor-01",
+        "latencia_ms": 1791
+      },
+      {
+        "de": "repetidor-01",
+        "para": "repetidor-02",
+        "latencia_ms": 959
+      },
+      {
+        "de": "repetidor-02",
+        "para": "gateway-mqtt",
+        "latencia_ms": 1192
+      }
+    ],
+    "tempo_total_entrega_ms": 3942,
+    "destino_final": "Gateway MQTT / posto de comando (destino final)",
+    "status": "entregue",
+    "simulado_em": "2026-08-06T21:46:40.385410+00:00"
+  },
+  {
+    "device_id": "node-blu-urnn-nowcast",
+    "horizon_min": 5,
+    "risk_level": "alert",
+    "rota": [
+      "sensor-origem",
+      "repetidor-01",
+      "repetidor-02",
+      "gateway-mqtt"
+    ],
+    "num_nos_utilizados": 4,
+    "saltos": [
+      {
+        "de": "sensor-origem",
+        "para": "repetidor-01",
+        "latencia_ms": 1757
+      },
+      {
+        "de": "repetidor-01",
+        "para": "repetidor-02",
+        "latencia_ms": 1079
+      },
+      {
+        "de": "repetidor-02",
+        "para": "gateway-mqtt",
+        "latencia_ms": 1763
+      }
+    ],
+    "tempo_total_entrega_ms": 4599,
+    "destino_final": "Gateway MQTT / posto de comando (destino final)",
+    "status": "entregue",
+    "simulado_em": "2026-08-06T21:46:40.385585+00:00"
+  },
+  {
+    "device_id": "node-blu-urnn-nowcast",
+    "horizon_min": 10,
+    "risk_level": "alert",
+    "rota": [
+      "sensor-origem",
+      "repetidor-01",
+      "repetidor-02",
+      "gateway-mqtt"
+    ],
+    "num_nos_utilizados": 4,
+    "saltos": [
+      {
+        "de": "sensor-origem",
+        "para": "repetidor-01",
+        "latencia_ms": 1436
+      },
+      {
+        "de": "repetidor-01",
+        "para": "repetidor-02",
+        "latencia_ms": 1559
+      },
+      {
+        "de": "repetidor-02",
+        "para": "gateway-mqtt",
+        "latencia_ms": 1357
+      }
+    ],
+    "tempo_total_entrega_ms": 4352,
+    "destino_final": "Gateway MQTT / posto de comando (destino final)",
+    "status": "entregue",
+    "simulado_em": "2026-08-06T21:46:40.385859+00:00"
+  },
+  {
+    "device_id": "node-blu-urnn-nowcast",
+    "horizon_min": 15,
+    "risk_level": "critical",
+    "rota": [
+      "sensor-origem",
+      "repetidor-01",
+      "repetidor-02",
+      "gateway-mqtt"
+    ],
+    "num_nos_utilizados": 4,
+    "saltos": [
+      {
+        "de": "sensor-origem",
+        "para": "repetidor-01",
+        "latencia_ms": 1231
+      },
+      {
+        "de": "repetidor-01",
+        "para": "repetidor-02",
+        "latencia_ms": 1723
+      },
+      {
+        "de": "repetidor-02",
+        "para": "gateway-mqtt",
+        "latencia_ms": 1308
+      }
+    ],
+    "tempo_total_entrega_ms": 4262,
+    "destino_final": "Gateway MQTT / posto de comando (destino final)",
+    "status": "entregue",
+    "simulado_em": "2026-08-06T21:46:40.386113+00:00"
+  },
+  {
+    "device_id": "node-blu-urnn-nowcast",
+    "horizon_min": 20,
+    "risk_level": "critical",
+    "rota": [
+      "sensor-origem",
+      "repetidor-01",
+      "repetidor-02",
+      "gateway-mqtt"
+    ],
+    "num_nos_utilizados": 4,
+    "saltos": [
+      {
+        "de": "sensor-origem",
+        "para": "repetidor-01",
+        "latencia_ms": 1166
+      },
+      {
+        "de": "repetidor-01",
+        "para": "repetidor-02",
+        "latencia_ms": 1568
+      },
+      {
+        "de": "repetidor-02",
+        "para": "gateway-mqtt",
+        "latencia_ms": 1026
+      }
+    ],
+    "tempo_total_entrega_ms": 3760,
+    "destino_final": "Gateway MQTT / posto de comando (destino final)",
+    "status": "entregue",
+    "simulado_em": "2026-08-06T21:46:40.386282+00:00"
+  },
+  {
+    "device_id": "node-blu-urnn-nowcast",
+    "horizon_min": 25,
+    "risk_level": "critical",
+    "rota": [
+      "sensor-origem",
+      "repetidor-01",
+      "repetidor-02",
+      "gateway-mqtt"
+    ],
+    "num_nos_utilizados": 4,
+    "saltos": [
+      {
+        "de": "sensor-origem",
+        "para": "repetidor-01",
+        "latencia_ms": 1686
+      },
+      {
+        "de": "repetidor-01",
+        "para": "repetidor-02",
+        "latencia_ms": 968
+      },
+      {
+        "de": "repetidor-02",
+        "para": "gateway-mqtt",
+        "latencia_ms": 1200
+      }
+    ],
+    "tempo_total_entrega_ms": 3854,
+    "destino_final": "Gateway MQTT / posto de comando (destino final)",
+    "status": "entregue",
+    "simulado_em": "2026-08-06T21:46:40.386533+00:00"
+  },
+  {
+    "device_id": "node-blu-urnn-nowcast",
+    "horizon_min": 30,
+    "risk_level": "critical",
+    "rota": [
+      "sensor-origem",
+      "repetidor-01",
+      "repetidor-02",
+      "gateway-mqtt"
+    ],
+    "num_nos_utilizados": 4,
+    "saltos": [
+      {
+        "de": "sensor-origem",
+        "para": "repetidor-01",
+        "latencia_ms": 1132
+      },
+      {
+        "de": "repetidor-01",
+        "para": "repetidor-02",
+        "latencia_ms": 1765
+      },
+      {
+        "de": "repetidor-02",
+        "para": "gateway-mqtt",
+        "latencia_ms": 1130
+      }
+    ],
+    "tempo_total_entrega_ms": 4027,
+    "destino_final": "Gateway MQTT / posto de comando (destino final)",
+    "status": "entregue",
+    "simulado_em": "2026-08-06T21:46:40.386727+00:00"
+  },
+  {
+    "device_id": "node-blu-urnn-nowcast",
+    "horizon_min": 35,
+    "risk_level": "critical",
+    "rota": [
+      "sensor-origem",
+      "repetidor-01",
+      "repetidor-02",
+      "gateway-mqtt"
+    ],
+    "num_nos_utilizados": 4,
+    "saltos": [
+      {
+        "de": "sensor-origem",
+        "para": "repetidor-01",
+        "latencia_ms": 1002
+      },
+      {
+        "de": "repetidor-01",
+        "para": "repetidor-02",
+        "latencia_ms": 1559
+      },
+      {
+        "de": "repetidor-02",
+        "para": "gateway-mqtt",
+        "latencia_ms": 1390
+      }
+    ],
+    "tempo_total_entrega_ms": 3951,
+    "destino_final": "Gateway MQTT / posto de comando (destino final)",
+    "status": "entregue",
+    "simulado_em": "2026-08-06T21:46:40.386882+00:00"
+  }
+]

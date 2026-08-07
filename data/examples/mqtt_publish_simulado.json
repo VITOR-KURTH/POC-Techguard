@@ -1,0 +1,30 @@
+{
+  "simulated_publish_time": "2026-07-16T11:43:31.995917+00:00",
+  "mqtt_topic": "msh/BR/2/json/LongFast/!node-blu-garcia-03",
+  "message_bytes": 107,
+  "fits_single_lora_frame": true,
+  "radio_reference_LongFast_preset": {
+    "frequency_mhz": 915,
+    "spreading_factor": 11,
+    "bandwidth_khz": 125,
+    "coding_rate": "4/5",
+    "tx_power_dbm": 22,
+    "hop_limit": 3,
+    "routing_algorithm": "Managed Flooding (SNR-based backoff, duplicate-ID cache)"
+  },
+  "envelope": {
+    "topic": "msh/BR/2/json/LongFast/!node-blu-garcia-03",
+    "type": "text",
+    "sender": "node-blu-garcia-03",
+    "timestamp": "2026-07-16T11:43:31.995889+00:00",
+    "payload": {
+      "text": "CRÍTICO node-blu-garcia-03: chuva 50.9mm, nível 145.4cm. Risco iminente de enchente. Busque local seguro.",
+      "risk_level": "critical",
+      "sensor_type": "water_level",
+      "sensor_value": 145.4,
+      "unit": "cm",
+      "latitude": -26.9096,
+      "longitude": -49.0561
+    }
+  }
+}

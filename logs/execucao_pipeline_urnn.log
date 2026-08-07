@@ -1,0 +1,27 @@
+[2026-08-06T21:46:40.384660+00:00] Iniciando pipeline com leituras REAIS do U-RNN (não sintéticas)...
+[2026-08-06T21:46:40.385165+00:00] OK node-blu-urnn-nowcast | rain_gauge=0.0mm | risco=safe | alerta="Previsão (daqui a 0min): condições normais. Nível estimado 36.7cm."
+[2026-08-06T21:46:40.385257+00:00] OK node-blu-urnn-nowcast | water_level=36.7cm | risco=safe | alerta="Previsão (daqui a 0min): condições normais. Nível estimado 36.7cm."
+[2026-08-06T21:46:40.385418+00:00] ENTREGA node-blu-urnn-nowcast | 4 nós | 3942ms | destino: Gateway MQTT / posto de comando (destino final) | status: entregue
+[2026-08-06T21:46:40.385481+00:00] OK node-blu-urnn-nowcast | rain_gauge=0.0mm | risco=alert | alerta="Previsão (daqui a 5min): risco de alagamento. Nível pode atingir 102.8cm. Evite áreas baixas."
+[2026-08-06T21:46:40.385513+00:00] OK node-blu-urnn-nowcast | water_level=102.8cm | risco=alert | alerta="Previsão (daqui a 5min): risco de alagamento. Nível pode atingir 102.8cm. Evite áreas baixas."
+[2026-08-06T21:46:40.385591+00:00] ENTREGA node-blu-urnn-nowcast | 4 nós | 4599ms | destino: Gateway MQTT / posto de comando (destino final) | status: entregue
+[2026-08-06T21:46:40.385669+00:00] OK node-blu-urnn-nowcast | rain_gauge=0.0mm | risco=alert | alerta="Previsão (daqui a 10min): risco de alagamento. Nível pode atingir 147.7cm. Evite áreas baixas."
+[2026-08-06T21:46:40.385754+00:00] OK node-blu-urnn-nowcast | water_level=147.7cm | risco=alert | alerta="Previsão (daqui a 10min): risco de alagamento. Nível pode atingir 147.7cm. Evite áreas baixas."
+[2026-08-06T21:46:40.385864+00:00] ENTREGA node-blu-urnn-nowcast | 4 nós | 4352ms | destino: Gateway MQTT / posto de comando (destino final) | status: entregue
+[2026-08-06T21:46:40.385935+00:00] OK node-blu-urnn-nowcast | rain_gauge=0.0mm | risco=critical | alerta="Previsão (daqui a 15min): risco iminente de enchente. Nível pode atingir 157.7cm. Busque local seguro."
+[2026-08-06T21:46:40.385991+00:00] OK node-blu-urnn-nowcast | water_level=157.7cm | risco=critical | alerta="Previsão (daqui a 15min): risco iminente de enchente. Nível pode atingir 157.7cm. Busque local seguro."
+[2026-08-06T21:46:40.386118+00:00] ENTREGA node-blu-urnn-nowcast | 4 nós | 4262ms | destino: Gateway MQTT / posto de comando (destino final) | status: entregue
+[2026-08-06T21:46:40.386183+00:00] OK node-blu-urnn-nowcast | rain_gauge=0.0mm | risco=critical | alerta="Previsão (daqui a 20min): risco iminente de enchente. Nível pode atingir 206.4cm. Busque local seguro."
+[2026-08-06T21:46:40.386215+00:00] OK node-blu-urnn-nowcast | water_level=206.4cm | risco=critical | alerta="Previsão (daqui a 20min): risco iminente de enchente. Nível pode atingir 206.4cm. Busque local seguro."
+[2026-08-06T21:46:40.386288+00:00] ENTREGA node-blu-urnn-nowcast | 4 nós | 3760ms | destino: Gateway MQTT / posto de comando (destino final) | status: entregue
+[2026-08-06T21:46:40.386385+00:00] OK node-blu-urnn-nowcast | rain_gauge=0.0mm | risco=critical | alerta="Previsão (daqui a 25min): risco iminente de enchente. Nível pode atingir 220.8cm. Busque local seguro."
+[2026-08-06T21:46:40.386434+00:00] OK node-blu-urnn-nowcast | water_level=220.8cm | risco=critical | alerta="Previsão (daqui a 25min): risco iminente de enchente. Nível pode atingir 220.8cm. Busque local seguro."
+[2026-08-06T21:46:40.386538+00:00] ENTREGA node-blu-urnn-nowcast | 4 nós | 3854ms | destino: Gateway MQTT / posto de comando (destino final) | status: entregue
+[2026-08-06T21:46:40.386590+00:00] OK node-blu-urnn-nowcast | rain_gauge=0.0mm | risco=critical | alerta="Previsão (daqui a 30min): risco iminente de enchente. Nível pode atingir 224.1cm. Busque local seguro."
+[2026-08-06T21:46:40.386638+00:00] OK node-blu-urnn-nowcast | water_level=224.1cm | risco=critical | alerta="Previsão (daqui a 30min): risco iminente de enchente. Nível pode atingir 224.1cm. Busque local seguro."
+[2026-08-06T21:46:40.386732+00:00] ENTREGA node-blu-urnn-nowcast | 4 nós | 4027ms | destino: Gateway MQTT / posto de comando (destino final) | status: entregue
+[2026-08-06T21:46:40.386790+00:00] OK node-blu-urnn-nowcast | rain_gauge=0.0mm | risco=critical | alerta="Previsão (daqui a 35min): risco iminente de enchente. Nível pode atingir 222.7cm. Busque local seguro."
+[2026-08-06T21:46:40.386819+00:00] OK node-blu-urnn-nowcast | water_level=222.7cm | risco=critical | alerta="Previsão (daqui a 35min): risco iminente de enchente. Nível pode atingir 222.7cm. Busque local seguro."
+[2026-08-06T21:46:40.386886+00:00] ENTREGA node-blu-urnn-nowcast | 4 nós | 3951ms | destino: Gateway MQTT / posto de comando (destino final) | status: entregue
+[2026-08-06T21:46:40.388050+00:00] Payloads salvos em C:\Users\victo\Downloads\lora-meshtastic-alertas (1)\lora-meshtastic-alertas\data\examples\payloads_urnn_demo.json
+[2026-08-06T21:46:40.389193+00:00] Relatório de entrega salvo em C:\Users\victo\Downloads\lora-meshtastic-alertas (1)\lora-meshtastic-alertas\data\examples\entrega_mesh_demo.json

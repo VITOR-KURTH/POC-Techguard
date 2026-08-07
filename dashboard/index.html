@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estação de Alerta — Americas TechGuard</title>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
+<style>
+  @font-face{ font-family:'Space Grotesk'; font-weight:500; src:url('vendor/fonts/space-grotesk-latin-500-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'Space Grotesk'; font-weight:600; src:url('vendor/fonts/space-grotesk-latin-600-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'Space Grotesk'; font-weight:700; src:url('vendor/fonts/space-grotesk-latin-700-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'Inter'; font-weight:400; src:url('vendor/fonts/inter-latin-400-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'Inter'; font-weight:500; src:url('vendor/fonts/inter-latin-500-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'Inter'; font-weight:600; src:url('vendor/fonts/inter-latin-600-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'IBM Plex Mono'; font-weight:400; src:url('vendor/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'IBM Plex Mono'; font-weight:500; src:url('vendor/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-display:swap; }
+
+  :root{
+    --bg: #EEF1EA;
+    --panel: #FFFFFF;
+    --panel-line: #D8DDD1;
+    --text: #16241F;
+    --muted: #62766D;
+    --accent: #1B5E63;
+    --accent-tint: #DCEAE7;
+    --safe: #1F8A5C;
+    --attention: #A9760B;
+    --alert: #B85A20;
+    --critical: #A83636;
+    --mono: 'IBM Plex Mono', 'Courier New', monospace;
+    --sans: 'Inter', 'Segoe UI', sans-serif;
+    --display: 'Space Grotesk', 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html, body{ height:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:var(--sans);
+    background-image:
+      linear-gradient(var(--bg) 0px, var(--bg) 100%),
+      repeating-linear-gradient(180deg, rgba(27,94,99,0.035) 0px, rgba(27,94,99,0.035) 1px, transparent 1px, transparent 32px);
+
+    /* layout de página inteira, sem rolagem: coluna flex que ocupa exatamente 100vh */
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    padding:0 24px 12px;
+  }
+  .topbar{ height:5px; background:var(--accent); margin:0 -24px; flex:none; }
+  header{
+    flex:none;
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:2px solid var(--text); padding:14px 0 12px; margin-bottom:14px;
+    flex-wrap:wrap; gap:12px;
+  }
+  .eyebrow{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:6px; font-weight:500;
+  }
+  h1{ margin:0; font-family:var(--display); font-size:24px; font-weight:700; letter-spacing:-0.01em; color:var(--text); }
+  .subtitle{ color:var(--muted); font-size:12px; margin-top:4px; font-family:var(--mono); }
+  .stats{ display:flex; gap:22px; }
+  .stat{ text-align:right; }
+  .stat .n{ font-family:var(--mono); font-size:20px; font-weight:500; color:var(--text); }
+  .stat .l{ font-size:9.5px; color:var(--muted); letter-spacing:0.08em; text-transform:uppercase; font-family:var(--mono); }
+  .stat.crit .n{ color:var(--critical); }
+
+  /* grid principal: previsão interativa (esquerda) + evidências NDVI/HAND (direita), mesma altura */
+  .grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap:16px;
+    flex:1 1 auto; min-height:0; margin-bottom:12px;
+  }
+  @media (max-width: 880px){ .grid{ grid-template-columns: 1fr; } }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--panel-line); border-radius:3px; padding:14px 18px;
+    box-shadow: 0 1px 0 rgba(22,36,31,0.03);
+    display:flex; flex-direction:column;
+    min-height:0;
+  }
+  .panel h2{
+    flex:none;
+    font-size:11px; text-transform:uppercase; letter-spacing:0.09em; color:var(--muted);
+    margin:0 0 10px 0; font-family:var(--mono); font-weight:500;
+    padding-bottom:8px; border-bottom:1px solid var(--panel-line);
+  }
+
+  /* ---- Régua linimétrica — assinatura visual: board de estação fluviométrica ---- */
+  .gauges{ display:flex; gap:12px; justify-content:center; align-items:center; height:100%; }
+  .gauge-col{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .gauge-tube{
+    position:relative; width:30px; height:clamp(100px, 20vh, 170px);
+    border:2px solid var(--text); border-radius:1px; overflow:hidden;
+    background: linear-gradient(to top,
+      rgba(31,138,92,0.16) 0%, rgba(31,138,92,0.16) 27.8%,
+      rgba(169,118,11,0.16) 27.8%, rgba(169,118,11,0.16) 55.6%,
+      rgba(184,90,32,0.16) 55.6%, rgba(184,90,32,0.16) 83.3%,
+      rgba(168,54,54,0.19) 83.3%, rgba(168,54,54,0.19) 100%);
+  }
+  .gauge-fill{
+    position:absolute; bottom:0; left:0; right:0; transition:height .5s ease;
+    background: rgba(27,94,99,0.55);
+    border-top:2px solid var(--accent);
+  }
+  .gauge-tick{
+    position:absolute; left:0; right:0; height:1px; background:rgba(22,36,31,0.18);
+  }
+  .gauge-tick span{
+    position:absolute; right:34px; top:-6px; font-family:var(--mono); font-size:8px; color:var(--muted);
+  }
+  .gauge-node{ font-size:9px; color:var(--muted); max-width:80px; text-align:center; line-height:1.3; font-family:var(--mono); }
+  .badge{
+    font-family:var(--mono); font-size:10px; letter-spacing:0.06em; text-transform:uppercase;
+    padding:3px 8px; border-radius:2px; font-weight:500;
+  }
+  table{ width:100%; border-collapse:collapse; font-size:12px; }
+  thead th{
+    text-align:left; font-family:var(--mono); font-size:10px; text-transform:uppercase;
+    letter-spacing:0.07em; color:var(--muted); font-weight:500; padding:0 10px 8px; border-bottom:1px solid var(--text);
+  }
+  tbody td{ padding:7px 10px; border-bottom:1px solid var(--panel-line); }
+  tbody tr:nth-child(even){ background:rgba(27,94,99,0.03); }
+  td.device{ font-family:var(--mono); color:var(--text); }
+  td.msg{ color:var(--muted); }
+  footer{ flex:none; margin-top:8px; font-family:var(--mono); font-size:10.5px; color:var(--muted); }
+
+  /* ---- painel interativo de previsão ---- */
+  .interactive-top{ flex:none; display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:8px; }
+  .big-value{ font-family:var(--mono); font-size:26px; font-weight:500; }
+  .horizon-label{ font-family:var(--mono); font-size:11px; color:var(--muted); }
+  .interactive-msg{ flex:none; font-size:12.5px; margin:0 0 10px; color:var(--text); }
+  input[type="range"]{ flex:none; width:100%; accent-color:var(--accent); margin-bottom:4px; }
+  .slider-ticks{ flex:none; display:flex; justify-content:space-between; font-family:var(--mono); font-size:9px; color:var(--muted); margin-bottom:10px; }
+
+  /* gauge + gráfico lado a lado — usa o espaço em vez de empilhar com vazio embaixo */
+  .interactive-grid{ display:grid; grid-template-columns: 100px 1fr; gap:16px; align-items:stretch; flex:1 1 auto; min-height:0; }
+  @media (max-width: 700px){ .interactive-grid{ grid-template-columns:1fr; } }
+  .chart-wrap{ position:relative; min-height:0; height:100%; }
+
+  /* legenda de níveis de risco — preenche o espaço vazio e explica as cores */
+  .risk-legend{
+    flex:none;
+    display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; padding-top:10px;
+    border-top:1px solid var(--panel-line);
+  }
+  .risk-legend .item{ display:flex; align-items:center; gap:6px; font-family:var(--mono); font-size:10px; color:var(--muted); }
+  .risk-legend .dot{ width:9px; height:9px; border-radius:50%; flex:none; }
+
+  /* ---- abas de evidência (clique para alternar, nunca lado a lado) ---- */
+  .tabs{ flex:none; display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .tab-btn{
+    font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:0.04em;
+    padding:5px 9px; border:1px solid var(--panel-line); background:var(--bg); color:var(--muted);
+    border-radius:2px; cursor:pointer;
+  }
+  .tab-btn.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  .evidence-body{ display:flex; flex-direction:column; flex:1; min-height:0; }
+  .evidence-title{ flex:none; font-family:var(--display); font-size:13.5px; font-weight:600; margin:0 0 4px; }
+  .evidence-desc{ flex:none; font-size:12px; color:var(--muted); margin:0 0 8px; line-height:1.35; }
+  .evidence-image-wrap{
+    flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center;
+    background:var(--bg); border:1px solid var(--panel-line); border-radius:4px;
+    overflow:hidden; padding:6px;
+  }
+  .evidence-image-wrap img{
+    width:100%; height:100%; object-fit:contain; display:block;
+  }
+  .evidence-note{ flex:none; font-family:var(--mono); font-size:9.5px; color:var(--muted); margin-top:8px; }
+
+  /* ---- painel de rede mesh: rota visual em saltos ---- */
+  .mesh-summary{ display:flex; gap:28px; margin-bottom:12px; flex-wrap:wrap; }
+  .mesh-summary .stat .n{ font-size:19px; }
+  .mesh-item{ padding:9px 0; border-bottom:1px solid var(--panel-line); }
+  .mesh-item:last-child{ border-bottom:none; padding-bottom:0; }
+  .mesh-item-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px; flex-wrap:wrap; }
+  .mesh-horizon{ font-family:var(--mono); font-size:11px; color:var(--text); font-weight:500; }
+  .mesh-status{
+    font-family:var(--mono); font-size:9.5px; text-transform:uppercase; letter-spacing:0.05em;
+    padding:2px 8px; border-radius:10px; font-weight:600;
+  }
+  .mesh-status.ok{ background:rgba(31,138,92,0.14); color:var(--safe); }
+  .mesh-status.fail{ background:rgba(168,54,54,0.14); color:var(--critical); }
+  .mesh-route{ display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:6px; }
+  .mesh-hop{
+    font-family:var(--mono); font-size:11px; padding:4px 9px; border-radius:12px;
+    background:var(--accent-tint); color:var(--accent); font-weight:500; white-space:nowrap;
+  }
+  .mesh-hop.dest{ background:var(--accent); color:#fff; }
+  .mesh-arrow{ color:var(--muted); font-size:11px; }
+  .mesh-time{ font-family:var(--mono); font-size:10px; color:var(--muted); }
+  .mesh-empty{ font-family:var(--mono); font-size:12px; color:var(--muted); }
+
+  /* ---- blocos recolhíveis: fechados por padrão para não empurrar a página ---- */
+  details.panel{ flex:none; padding:10px 18px; max-height:34vh; overflow-y:auto; }
+  details.panel + details.panel{ margin-top:8px; }
+  details.panel summary{
+    cursor:pointer; font-size:11px; text-transform:uppercase; letter-spacing:0.09em; color:var(--muted);
+    font-family:var(--mono); font-weight:500; list-style:none;
+  }
+  details.panel summary::-webkit-details-marker{ display:none; }
+  details.panel summary::before{ content:"▸ "; }
+  details.panel[open] summary::before{ content:"▾ "; }
+  details.panel[open] summary{ margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--panel-line); }
+  .details-row{ flex:none; display:flex; gap:8px; }
+  .details-row details.panel{ flex:1; min-width:0; margin-top:0 !important; }
+  @media (max-width: 980px){ .details-row{ flex-direction:column; } }
+
+  /* ---- painel de fontes de dados: o que é real vs. simulado nesta demo ---- */
+  .source-note{ font-size:11.5px; color:var(--muted); margin:0 0 10px; line-height:1.4; }
+  .source-table td, .source-table th{ vertical-align:top; }
+  .src-badge{
+    font-family:var(--mono); font-size:9.5px; text-transform:uppercase; letter-spacing:0.04em;
+    padding:2px 7px; border-radius:10px; font-weight:600; white-space:nowrap; display:inline-block;
+  }
+  .src-badge.real{ background:rgba(31,138,92,0.14); color:var(--safe); }
+  .src-badge.sim{ background:rgba(169,118,11,0.14); color:var(--attention); }
+  .source-subhead{
+    font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted);
+    margin:16px 0 8px; padding-top:12px; border-top:1px solid var(--panel-line);
+  }
+  .node-status-item{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:8px 0; border-bottom:1px solid var(--panel-line); flex-wrap:wrap;
+  }
+  .node-status-item:last-child{ border-bottom:none; }
+  .node-status-main{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .node-status-id{ font-family:var(--mono); font-size:11.5px; color:var(--text); font-weight:500; }
+  .node-status-meta{ font-family:var(--mono); font-size:10px; color:var(--muted); text-align:right; }
+</style>
+</head>
+<body>
+
+<div class="topbar"></div>
+
+<header>
+  <div>
+    <div class="eyebrow">Americas TechGuard</div>
+    <h1>Estação de Alerta LoRa/Meshtastic</h1>
+    <div class="subtitle" id="subtitleText">carregando dados…</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="n" id="statNodes">–</div><div class="l">nós</div></div>
+    <div class="stat"><div class="n" id="statReadings">–</div><div class="l">leituras</div></div>
+    <div class="stat crit"><div class="n" id="statCritical">–</div><div class="l">críticas</div></div>
+  </div>
+</header>
+
+<!-- ESQUERDA: previsão interativa · DIREITA: evidências (troca por clique, nunca lado a lado) -->
+<div class="grid">
+
+  <div class="panel">
+    <h2>Previsão interativa — arraste para navegar no horizonte de tempo</h2>
+    <div class="interactive-top">
+      <span class="badge" id="curBadge" style="font-size:13px; padding:5px 12px;">—</span>
+      <span class="big-value" id="curValue">— cm</span>
+      <span class="horizon-label" id="curHorizon">carregando…</span>
+    </div>
+    <p class="interactive-msg" id="curMsg"></p>
+    <input type="range" id="horizonSlider" min="0" max="0" value="0" step="1">
+    <div class="slider-ticks" id="sliderTicks"></div>
+
+    <div class="interactive-grid">
+      <div class="gauges" id="gauges"></div>
+      <div class="chart-wrap"><canvas id="timelineChart"></canvas></div>
+    </div>
+
+    <div class="risk-legend">
+      <div class="item"><span class="dot" style="background:var(--safe)"></span>Sem risco · até 50cm</div>
+      <div class="item"><span class="dot" style="background:var(--attention)"></span>Atenção · 50–100cm</div>
+      <div class="item"><span class="dot" style="background:var(--alert)"></span>Alagamento · 100–150cm</div>
+      <div class="item"><span class="dot" style="background:var(--critical)"></span>Crítico · acima de 150cm</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Evidências reais — Blumenau/SC</h2>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="hand">HAND</button>
+      <button class="tab-btn" data-tab="ndviAntes">NDVI — Antes</button>
+      <button class="tab-btn" data-tab="ndviDepois">NDVI — Depois</button>
+      <button class="tab-btn" data-tab="ndviDiff">NDVI — Diferença</button>
+    </div>
+
+    <div class="evidence-body">
+      <p class="evidence-title" id="evidenceTitle">Mapa de suscetibilidade a inundações (HAND)</p>
+      <p class="evidence-desc" id="evidenceDesc">
+        Terreno real (Copernicus DEM) + contorno oficial (IBGE). 34,2% do território em suscetibilidade alta a muito alta.
+      </p>
+      <div class="evidence-image-wrap">
+        <img id="evidenceImg" src="assets/mapa_suscetibilidade.png" alt="Mapa de suscetibilidade a inundações de Blumenau"
+             onerror="this.style.display='none'; document.getElementById('evidenceAviso').style.display='block';">
+      </div>
+      <p id="evidenceAviso" style="display:none; font-size:12px; color:var(--muted); margin-top:6px;">
+        Imagem não encontrada em <code id="evidenceAvisoPath"></code>.
+      </p>
+      <p class="evidence-note" id="evidenceNote">Copernicus DEM · IBGE</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- BAIXO: tabela completa e status da malha mesh — fechados por padrão, lado a lado, com rolagem própria caso abertos -->
+<div class="details-row">
+  <details class="panel">
+    <summary>Previsão completa gerada pelo pipeline (tabela)</summary>
+    <table>
+      <thead>
+        <tr><th>Horizonte</th><th>Previsto para</th><th>Nó</th><th>Valor</th><th>Risco</th><th>Mensagem</th></tr>
+      </thead>
+      <tbody id="alertRows"></tbody>
+    </table>
+  </details>
+
+  <details class="panel">
+    <summary>Status de entrega (rede mesh simulada)</summary>
+    <div class="mesh-summary" id="entregaResumo">
+      <div class="stat"><div class="n" id="entNos">—</div><div class="l">Nós na rota</div></div>
+      <div class="stat"><div class="n" id="entTempo">—</div><div class="l">Tempo médio</div></div>
+      <div class="stat"><div class="n" id="entPdr" style="color:var(--safe)">—</div><div class="l">Entregas OK</div></div>
+      <div class="stat"><div class="n" id="entDestino" style="font-size:13px">—</div><div class="l">Destino final</div></div>
+    </div>
+    <div id="entregaRota"><p class="mesh-empty">carregando…</p></div>
+    <p style="font-family:var(--mono); font-size:10px; color:var(--muted); margin-top:12px;">
+      Simulação de latência sobre o preset de rádio LongFast (hop_limit=3, SF11/125kHz) — não é medição de hardware real.
+    </p>
+  </details>
+
+  <details class="panel">
+    <summary>Fontes de dados & status das áreas de monitoramento</summary>
+    <p class="source-note">O que é medição/derivação real e o que é dado simulado nesta demonstração, camada por camada.</p>
+    <table class="source-table">
+      <thead><tr><th>Camada de dado</th><th>Origem</th><th>Detalhe</th></tr></thead>
+      <tbody>
+        <tr><td class="device">Nível de água (previsão)</td><td><span class="src-badge real">Real</span></td><td class="msg">Inferência do modelo U-RNN, pesos pré-treinados</td></tr>
+        <tr><td class="device">Chuva acumulada / clima</td><td><span class="src-badge sim">Simulado</span></td><td class="msg">Sem integração com previsão do tempo em tempo real — variável fixada em 0,0mm (o U-RNN não expõe chuva como saída)</td></tr>
+        <tr><td class="device">Terreno / suscetibilidade (HAND)</td><td><span class="src-badge real">Real</span></td><td class="msg">Copernicus DEM GLO-30 + contorno oficial IBGE</td></tr>
+        <tr><td class="device">Grid espacial do modelo U-RNN</td><td><span class="src-badge sim">Simulado</span></td><td class="msg">Dataset acadêmico UrbanFlood24 Lite, não geolocalizado em Blumenau</td></tr>
+        <tr><td class="device">Parâmetros de rádio Meshtastic</td><td><span class="src-badge real">Real (referência)</span></td><td class="msg">Preset LongFast: SF11, 915MHz, hop_limit=3 — documentados, não testados em hardware físico</td></tr>
+        <tr><td class="device">Entrega da rede mesh (latência/saltos)</td><td><span class="src-badge sim">Simulado</span></td><td class="msg">Estimativa de ordem de grandeza — não é medição de hardware real</td></tr>
+        <tr><td class="device">Coordenadas / bairros de referência</td><td><span class="src-badge real">Real, aproximado</span></td><td class="msg">Geocodificados (Nominatim/OSM) — não são polígonos oficiais de limite administrativo</td></tr>
+      </tbody>
+    </table>
+  </details>
+</div>
+
+<footer id="footerText">
+  carregando fonte dos dados…
+</footer>
+
+<script>
+const RISK_COLOR = {
+  safe: 'var(--safe)', attention: 'var(--attention)',
+  alert: 'var(--alert)', critical: 'var(--critical)'
+};
+const RISK_COLOR_HEX = {
+  safe: '#1F8A5C', attention: '#A9760B', alert: '#B85A20', critical: '#A83636'
+};
+
+let PAYLOADS = [];
+
+async function loadAndRender() {
+  let data;
+  try {
+    const res = await fetch('data.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    data = await res.json();
+  } catch (err) {
+    document.querySelector('.grid').innerHTML =
+      '<div class="panel" style="grid-column:1/-1;color:var(--critical)">' +
+      'Não consegui carregar dashboard/data.json (' + err.message + ').<br>' +
+      'Isso costuma acontecer ao abrir o arquivo direto no navegador (file://) — ' +
+      'rode um servidor local (ex.: <code>python -m http.server</code> na pasta do projeto) ' +
+      'e acesse via http://localhost.</div>';
+    return;
+  }
+  PAYLOADS = data;
+  render();
+}
+
+function render() {
+
+// ---- cabeçalho dinâmico: reflete a fonte real dos dados carregados ----
+const sources = [...new Set(PAYLOADS.map(p => p.source))];
+const sourceLabel = {
+  dado_sintetico: 'dados sintéticos',
+  modelo_urnn_nowcasting: 'saída real do modelo U-RNN',
+}[sources[0]] || sources.join(', ');
+document.getElementById('subtitleText').textContent =
+  `${PAYLOADS.length} leituras · fonte: ${sourceLabel}`;
+document.getElementById('footerText').textContent =
+  `fonte dos dados: dashboard/data.json (sincronizado do pipeline) · ${sourceLabel} · Trilha B (software-only/simulação)`;
+
+// ---- stats ----
+const nodeIds = [...new Set(PAYLOADS.map(p => p.device_id))];
+document.getElementById('statNodes').textContent = nodeIds.length;
+document.getElementById('statReadings').textContent = PAYLOADS.length;
+document.getElementById('statCritical').textContent = PAYLOADS.filter(p => p.risk_level === 'critical').length;
+
+// ---- painel interativo (slider) — usa as leituras do nó principal ----
+const GAUGE_MAX_CM = 180;
+const primaryId = nodeIds[0];
+const primaryReadings = PAYLOADS
+  .filter(p => p.device_id === primaryId && p.sensor_type === 'water_level')
+  .sort((a, b) => (a.horizon_min ?? 0) - (b.horizon_min ?? 0));
+
+const slider = document.getElementById('horizonSlider');
+slider.max = Math.max(0, primaryReadings.length - 1);
+
+document.getElementById('sliderTicks').innerHTML = primaryReadings.map(p =>
+  `<span>${typeof p.horizon_min === 'number' ? 'T+' + p.horizon_min : ''}</span>`
+).join('');
+
+function renderGauge(reading) {
+  const pct = Math.min(100, (reading.sensor_value / GAUGE_MAX_CM) * 100);
+  document.getElementById('gauges').innerHTML = `
+    <div class="gauge-col">
+      <div class="gauge-tube">
+        ${[0,25,50,75,100].map(t => `<div class="gauge-tick" style="bottom:${t}%"><span>${Math.round(GAUGE_MAX_CM*t/100)}</span></div>`).join('')}
+        <div class="gauge-fill" style="height:${pct}%; background:${RISK_COLOR_HEX[reading.risk_level]}"></div>
+      </div>
+      <div class="gauge-node">${primaryId.replace('node-blu-','')}</div>
+    </div>`;
+}
+
+function selectPoint(idx) {
+  const reading = primaryReadings[idx];
+  if (!reading) return;
+  document.getElementById('curBadge').textContent = reading.risk_level;
+  document.getElementById('curBadge').style.background = RISK_COLOR_HEX[reading.risk_level] + '22';
+  document.getElementById('curBadge').style.color = RISK_COLOR_HEX[reading.risk_level];
+  document.getElementById('curValue').textContent = reading.sensor_value.toFixed(1) + ' cm';
+  document.getElementById('curHorizon').textContent =
+    (typeof reading.horizon_min === 'number' ? `daqui a ${reading.horizon_min} min` : '') +
+    ` · previsto para ${reading.timestamp.substring(11,16)}`;
+  document.getElementById('curMsg').textContent = reading.alert_message;
+  renderGauge(reading);
+
+  if (window._timelineChart) {
+    const ds = window._timelineChart.data.datasets[0];
+    if (ds) {
+      ds.pointRadius = ds.data.map((_, i) => i === idx ? 8 : 3);
+      ds.pointBackgroundColor = ds.data.map((_, i) => i === idx ? RISK_COLOR_HEX[reading.risk_level] : ds.borderColor);
+      window._timelineChart.update();
+    }
+  }
+}
+slider.oninput = () => selectPoint(Number(slider.value));
+
+// ---- timeline chart ----
+const ctx = document.getElementById('timelineChart').getContext('2d');
+if (window._timelineChart) window._timelineChart.destroy();
+const datasets = nodeIds.map((id, i) => {
+  const palette = ['#2FBF9F', '#E8B84B', '#7FB2E5'];
+  const points = PAYLOADS.filter(p => p.device_id === id && p.sensor_type === 'water_level')
+    .sort((a, b) => (a.horizon_min ?? 0) - (b.horizon_min ?? 0))
+    .map(p => ({ x: p.timestamp, y: p.sensor_value }));
+  return {
+    label: id.replace('node-blu-',''),
+    data: points,
+    borderColor: palette[i % palette.length],
+    backgroundColor: palette[i % palette.length] + '33',
+    tension: 0.3,
+    pointRadius: 3,
+  };
+});
+window._timelineChart = new Chart(ctx, {
+  type: 'line',
+  data: { datasets },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      x: { type: 'time', time: { unit: 'minute' }, ticks: { color: '#62766D', font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: '#E4E8DE' } },
+      y: { title: { display: true, text: 'cm', color: '#62766D' }, ticks: { color: '#62766D', font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: '#E4E8DE' } }
+    },
+    plugins: { legend: { labels: { color: '#16241F', font: { family: 'IBM Plex Mono', size: 11 } } } }
+  }
+});
+
+// ponto inicial: o de maior risco, pra já abrir mostrando o pico previsto
+const ORDEM_RISCO = { safe: 0, attention: 1, alert: 2, critical: 3 };
+let idxInicial = 0;
+primaryReadings.forEach((p, i) => { if (ORDEM_RISCO[p.risk_level] >= ORDEM_RISCO[primaryReadings[idxInicial]?.risk_level ?? 'safe']) idxInicial = i; });
+slider.value = idxInicial;
+selectPoint(idxInicial);
+
+// ---- alert table ----
+const tbody = document.getElementById('alertRows');
+tbody.innerHTML = '';
+PAYLOADS.filter(p => p.sensor_type === 'water_level').forEach(p => {
+  const tr = document.createElement('tr');
+  const previstoPara = p.timestamp.substring(11, 19);
+  const horizonte = (typeof p.horizon_min === 'number') ? `T+${p.horizon_min}min` : '—';
+  tr.innerHTML = `
+    <td class="device">${horizonte}</td>
+    <td class="device">${previstoPara}</td>
+    <td class="device">${p.device_id.replace('node-blu-','')}</td>
+    <td class="device">${p.sensor_value}${p.unit}</td>
+    <td><span class="badge" style="background:${RISK_COLOR_HEX[p.risk_level]}22;color:${RISK_COLOR_HEX[p.risk_level]}">${p.risk_level}</span></td>
+    <td class="msg">${p.alert_message}</td>
+  `;
+  tbody.appendChild(tr);
+});
+
+}
+
+loadAndRender();
+
+// ---- abas de evidência: uma imagem por vez, com título/descrição próprios ----
+const EVIDENCE_TABS = {
+  hand: {
+    src: 'assets/mapa_suscetibilidade.png',
+    title: 'Mapa de suscetibilidade a inundações (HAND)',
+    desc: 'Terreno real (Copernicus DEM) + contorno oficial (IBGE). 34,2% do território em suscetibilidade alta a muito alta.',
+    note: 'Copernicus DEM · IBGE',
+  },
+  ndviAntes: {
+    src: 'assets/ndvi_antes.png',
+    title: 'NDVI — antes do evento',
+    desc: 'Índice de vegetação antes da enchente real de 13/10/2023. Verde = vegetação densa; vermelho = solo exposto ou água.',
+    note: 'Sentinel-2 · evento 13/10/2023',
+  },
+  ndviDepois: {
+    src: 'assets/ndvi_depois.png',
+    title: 'NDVI — depois do evento',
+    desc: 'Mesmo índice, logo após a enchente. Compare com "Antes" para ver onde a vegetação/cobertura foi perdida.',
+    note: 'Sentinel-2 · evento 13/10/2023',
+  },
+  ndviDiff: {
+    src: 'assets/ndvi_diferenca.png',
+    title: 'NDVI — diferença (depois − antes)',
+    desc: 'Vermelho indica perda de vegetação/cobertura; azul indica ganho ou área alagada. Mapa síntese do impacto do evento.',
+    note: 'Δ NDVI · evento 13/10/2023',
+  },
+};
+
+const evidenceImg = document.getElementById('evidenceImg');
+const evidenceTitle = document.getElementById('evidenceTitle');
+const evidenceDesc = document.getElementById('evidenceDesc');
+const evidenceNote = document.getElementById('evidenceNote');
+const evidenceAviso = document.getElementById('evidenceAviso');
+const evidenceAvisoPath = document.getElementById('evidenceAvisoPath');
+
+function showEvidenceTab(tab) {
+  const cfg = EVIDENCE_TABS[tab];
+  if (!cfg) return;
+  evidenceAviso.style.display = 'none';
+  evidenceImg.style.display = 'block';
+  evidenceImg.src = cfg.src;
+  evidenceTitle.textContent = cfg.title;
+  evidenceDesc.textContent = cfg.desc;
+  evidenceNote.textContent = cfg.note;
+  evidenceAvisoPath.textContent = 'dashboard/' + cfg.src;
+}
+evidenceImg.addEventListener('error', () => {
+  evidenceImg.style.display = 'none';
+  evidenceAviso.style.display = 'block';
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    showEvidenceTab(btn.dataset.tab);
+  });
+});
+
+// ---- painel de entrega (opcional — não quebra o resto se faltar) ----
+function isEntregaOk(status) {
+  return /entreg|ok|sucesso|deliver/i.test(String(status || ''));
+}
+
+async function loadEntrega() {
+  try {
+    const res = await fetch('entrega.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('sem dados de entrega ainda');
+    const entregas = await res.json();
+    if (!entregas.length) return;
+
+    const nos = entregas[0].num_nos_utilizados;
+    const tempoMedio = Math.round(entregas.reduce((s, e) => s + e.tempo_total_entrega_ms, 0) / entregas.length);
+    const okCount = entregas.filter(e => isEntregaOk(e.status)).length;
+
+    document.getElementById('entNos').textContent = nos;
+    document.getElementById('entTempo').textContent = (tempoMedio / 1000).toFixed(1) + 's';
+    document.getElementById('entPdr').textContent = `${okCount}/${entregas.length}`;
+    document.getElementById('entDestino').textContent = entregas[0].destino_final;
+
+    document.getElementById('entregaRota').innerHTML = entregas.slice(0, 4).map(e => {
+      const ok = isEntregaOk(e.status);
+      const hops = e.rota.map((no, i) => {
+        const isDest = i === e.rota.length - 1;
+        return `<span class="mesh-hop${isDest ? ' dest' : ''}">${no}</span>`;
+      }).join('<span class="mesh-arrow">→</span>');
+
+      return `
+        <div class="mesh-item">
+          <div class="mesh-item-top">
+            <span class="mesh-horizon">T+${e.horizon_min}min
+              <span class="badge" style="background:${RISK_COLOR_HEX[e.risk_level]}22;color:${RISK_COLOR_HEX[e.risk_level]}; margin-left:6px;">${e.risk_level}</span>
+            </span>
+            <span class="mesh-status ${ok ? 'ok' : 'fail'}">${ok ? '✓ entregue' : '✕ falhou'}</span>
+          </div>
+          <div class="mesh-route">${hops}</div>
+          <div class="mesh-time">${e.rota.length - 1} salto${e.rota.length - 1 === 1 ? '' : 's'} · ${(e.tempo_total_entrega_ms / 1000).toFixed(1)}s de latência total</div>
+        </div>`;
+    }).join('');
+  } catch (err) {
+    document.getElementById('entregaRota').innerHTML =
+      '<p class="mesh-empty">Sem dashboard/entrega.json ainda — rode sync_dashboard_data.py com o segundo argumento (entrega_mesh_demo.json).</p>';
+  }
+}
+loadEntrega();
+
+</script>
+</body>
+</html>

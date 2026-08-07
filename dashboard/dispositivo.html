@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dispositivo do usuário — Americas TechGuard</title>
+<style>
+  @font-face{ font-family:'Space Grotesk'; font-weight:600; src:url('vendor/fonts/space-grotesk-latin-600-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'Space Grotesk'; font-weight:700; src:url('vendor/fonts/space-grotesk-latin-700-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'Inter'; font-weight:400; src:url('vendor/fonts/inter-latin-400-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'Inter'; font-weight:500; src:url('vendor/fonts/inter-latin-500-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'Inter'; font-weight:600; src:url('vendor/fonts/inter-latin-600-normal.woff2') format('woff2'); font-display:swap; }
+  @font-face{ font-family:'IBM Plex Mono'; font-weight:400; src:url('vendor/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-display:swap; }
+
+  :root{
+    --bg:#EEF1EA; --panel:#FFFFFF; --panel-line:#D8DDD1; --text:#16241F; --muted:#62766D;
+    --accent:#1B5E63; --safe:#1F8A5C; --attention:#A9760B; --alert:#B85A20; --critical:#A83636;
+    --mono:'IBM Plex Mono', monospace; --sans:'Inter', sans-serif; --display:'Space Grotesk', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); padding:32px 20px 60px; }
+  .eyebrow{ font-family:var(--mono); font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); text-align:center; margin-bottom:8px; }
+  h1{ font-family:var(--display); font-size:20px; font-weight:700; text-align:center; margin:0 0 28px; }
+
+  .phone{ max-width:340px; margin:0 auto; background:#0F1613; border-radius:34px; padding:12px; box-shadow:0 1px 0 rgba(22,36,31,0.08); }
+  .screen{ background:var(--panel); border-radius:24px; overflow:hidden; }
+  .statusbar{ display:flex; justify-content:space-between; align-items:center; padding:10px 18px 2px; font-family:var(--mono); font-size:11px; color:var(--muted); }
+  .statusbar .right{ display:flex; align-items:center; gap:6px; }
+  .signal-bars{ display:flex; align-items:flex-end; gap:1.5px; height:9px; }
+  .signal-bars i{ display:block; width:2.5px; background:var(--muted); border-radius:1px; }
+  .signal-bars i.on{ background:var(--accent); }
+  .battery{ width:18px; height:9px; border:1px solid var(--muted); border-radius:2px; position:relative; padding:1px; }
+  .battery::after{ content:""; position:absolute; right:-3px; top:2.5px; width:1.5px; height:4px; background:var(--muted); border-radius:0 1px 1px 0; }
+  .battery i{ display:block; height:100%; width:82%; background:var(--safe); border-radius:1px; }
+
+  .push{ margin:6px 10px; padding:12px 12px; border-radius:14px; display:flex; gap:10px; }
+  .push .icon{ width:30px; height:30px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:16px; color:#fff; font-weight:700; }
+  .push .body{ flex:1; min-width:0; }
+  .push .row{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .push .sender{ font-size:12.5px; font-weight:600; }
+  .push .time{ font-family:var(--mono); font-size:10px; white-space:nowrap; }
+  .push .msg{ font-size:13px; line-height:1.4; margin:3px 0 0; color:var(--text); }
+  .push .loc-line{ display:flex; align-items:center; gap:4px; margin-top:7px; font-family:var(--mono); font-size:10.5px; }
+  .expand-btn{
+    all:unset; cursor:pointer; margin-top:9px; font-family:var(--mono); font-size:10px; text-transform:uppercase;
+    letter-spacing:0.05em; font-weight:600; display:inline-flex; align-items:center; gap:3px;
+  }
+  .expand-btn .arrow{ transition:transform .2s ease; display:inline-block; }
+  .expand-btn.open .arrow{ transform:rotate(180deg); }
+
+  .details{ max-height:0; overflow:hidden; transition:max-height .3s ease; }
+  .details.open{ max-height:900px; }
+  .details-inner{ padding:12px 4px 4px; border-top:1px dashed var(--panel-line); margin-top:10px; }
+
+  .map-wrap{ background:var(--bg); border:1px solid var(--panel-line); border-radius:10px; padding:8px; margin-bottom:10px; }
+  .map-caption{ font-family:var(--mono); font-size:9px; color:var(--muted); text-align:center; margin:4px 0 0; }
+
+  .info-grid{ display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin-bottom:10px; }
+  .info-grid .k{ font-family:var(--mono); font-size:8.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:1px; }
+  .info-grid .v{ font-family:var(--mono); font-size:11.5px; color:var(--text); }
+
+  .mesh-block .label{ font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin:0 0 6px; }
+  .mesh-route-mini{ display:flex; align-items:center; flex-wrap:wrap; gap:3px; margin-bottom:6px; }
+  .mesh-hop-mini{ font-family:var(--mono); font-size:10px; padding:3px 7px; border-radius:10px; background:var(--accent-tint,#DCEAE7); color:var(--accent); white-space:nowrap; }
+  .mesh-hop-mini.dest{ background:var(--accent); color:#fff; }
+  .mesh-arrow-mini{ color:var(--muted); font-size:10px; }
+  .mesh-meta{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:10px; color:var(--muted); }
+  .mesh-meta .status-ok{ color:var(--safe); font-weight:600; }
+  .mesh-meta .status-fail{ color:var(--critical); font-weight:600; }
+
+  .history{ padding:16px 16px 22px; }
+  .history .label{ font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted); margin:0 0 10px; }
+  .item{ border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+  .item .row{ display:flex; justify-content:space-between; margin-bottom:2px; }
+  .item .title{ font-size:12px; font-weight:600; }
+  .item .time{ font-family:var(--mono); font-size:10.5px; }
+  .item p{ font-size:12.5px; margin:0; color:var(--text); }
+
+  .note{ max-width:340px; margin:20px auto 0; font-family:var(--mono); font-size:11px; color:var(--muted); text-align:center; line-height:1.6; }
+</style>
+</head>
+<body>
+
+<div class="eyebrow">Americas TechGuard · Blumenau/SC</div>
+<h1>Simulação — notificação no dispositivo do usuário</h1>
+
+<div class="phone">
+  <div class="screen">
+    <div class="statusbar">
+      <span id="clock">--:--</span>
+      <span class="right">
+        <span id="signalLabel">LoRa mesh</span>
+        <span class="signal-bars" id="signalBars"></span>
+        <span class="battery"><i></i></span>
+      </span>
+    </div>
+    <div id="pushArea"></div>
+    <div class="history">
+      <p class="label">Linha do tempo da previsão</p>
+      <div id="historyList"></div>
+    </div>
+  </div>
+</div>
+<p class="note" id="techNote">carregando dados…</p>
+
+<script>
+const RISK_UI = {
+  safe:      { titulo: 'Sem risco',        cor: 'var(--safe)',      texto: 'Condições normais na região de referência.' },
+  attention: { titulo: 'Atenção',          cor: 'var(--attention)', texto: 'Nível da água subindo perto da região de referência.' },
+  alert:     { titulo: 'Risco de alagamento', cor: 'var(--alert)',  texto: 'Risco de alagamento perto da região de referência. Evite áreas baixas.' },
+  critical:  { titulo: 'Risco crítico',    cor: 'var(--critical)',  texto: 'Risco crítico de enchente perto da região de referência. Busque um local seguro imediatamente.' },
+};
+
+// Bairros de referência geocodificados no notebook HAND (coordenadas reais, não aproximadas de memória)
+const BAIRROS_REFERENCIA = [
+  { nome: 'Itoupava Central', lat: -26.81619, lon: -49.08922 },
+  { nome: 'Velha', lat: -26.91849, lon: -49.09251 },
+  { nome: 'Garcia', lat: -26.93458, lon: -49.05947 },
+  { nome: 'Centro', lat: -26.91990, lon: -49.06593 },
+];
+
+function bairroMaisProximo(lat, lon) {
+  let melhor = null, menorDist = Infinity;
+  for (const b of BAIRROS_REFERENCIA) {
+    const d = Math.hypot(b.lat - lat, b.lon - lon);
+    if (d < menorDist) { menorDist = d; melhor = b; }
+  }
+  return melhor;
+}
+
+// Distância real em km entre a leitura e o bairro de referência (Haversine) —
+// número calculado a partir das coordenadas reais, não estimado.
+function distanciaKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+// Mini-mapa esquemático (não é cartografia oficial): projeta lat/lon dos bairros
+// de referência + o ponto da leitura atual num SVG simples, só para orientação visual.
+function renderMiniMapa(lat, lon, bairroDestacado, corRisco) {
+  const pontos = BAIRROS_REFERENCIA.concat([{ nome: '__node__', lat, lon }]);
+  const lats = pontos.map(p => p.lat), lons = pontos.map(p => p.lon);
+  const pad = 0.02;
+  const minLat = Math.min(...lats) - pad, maxLat = Math.max(...lats) + pad;
+  const minLon = Math.min(...lons) - pad, maxLon = Math.max(...lons) + pad;
+  const W = 300, H = 170, M = 22;
+  const px = lo => M + ( (lo - minLon) / (maxLon - minLon) ) * (W - 2*M);
+  const py = la => (H - M) - ( (la - minLat) / (maxLat - minLat) ) * (H - 2*M); // lat maior = mais ao norte = y menor
+
+  const bairrosSvg = BAIRROS_REFERENCIA.map(b => {
+    const isDest = b.nome === bairroDestacado.nome;
+    const x = px(b.lon), y = py(b.lat);
+    return `
+      <circle cx="${x}" cy="${y}" r="${isDest ? 5 : 3}" fill="${isDest ? corRisco : '#9BAFA6'}" stroke="#fff" stroke-width="1"/>
+      <text x="${x}" y="${y - 9}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="${isDest ? corRisco : '#62766D'}" font-weight="${isDest ? 700 : 400}">${b.nome}</text>`;
+  }).join('');
+
+  const nx = px(lon), ny = py(lat);
+  const pinSvg = `
+    <circle cx="${nx}" cy="${ny}" r="9" fill="${corRisco}" opacity="0.18"/>
+    <circle cx="${nx}" cy="${ny}" r="4.5" fill="${corRisco}" stroke="#fff" stroke-width="1.5"/>
+    <text x="${nx}" y="${ny + 16}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="${corRisco}" font-weight="700">NÓ SENSOR</text>`;
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="${W}" height="${H}" rx="6" fill="#E4E9DE"/>
+      ${bairrosSvg}
+      ${pinSvg}
+    </svg>`;
+}
+
+async function loadAndRender() {
+  const clock = new Date();
+  document.getElementById('clock').textContent =
+    clock.getHours().toString().padStart(2,'0') + ':' + clock.getMinutes().toString().padStart(2,'0');
+
+  let data;
+  try {
+    const res = await fetch('data.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    data = await res.json();
+  } catch (err) {
+    document.getElementById('pushArea').innerHTML =
+      '<p style="padding:16px;font-size:13px;color:var(--critical)">Não consegui carregar dashboard/data.json (' + err.message + '). Rode via servidor local (python -m http.server).</p>';
+    return;
+  }
+
+  const leituras = data.filter(p => p.sensor_type === 'water_level');
+  if (!leituras.length) return;
+
+  const bairro = bairroMaisProximo(leituras[0].latitude, leituras[0].longitude);
+  const localTexto = `próximo a ${bairro.nome} (ponto de referência aproximado)`;
+  const distKm = distanciaKm(leituras[0].latitude, leituras[0].longitude, bairro.lat, bairro.lon);
+
+  // pega o ponto de maior risco previsto (não necessariamente o último da lista)
+  const ORDEM_RISCO = { safe: 0, attention: 1, alert: 2, critical: 3 };
+  const pico = leituras.reduce((max, p) => ORDEM_RISCO[p.risk_level] > ORDEM_RISCO[max.risk_level] ? p : max, leituras[0]);
+  const ui = RISK_UI[pico.risk_level] || RISK_UI.safe;
+  const horizonte = (typeof pico.horizon_min === 'number') ? `daqui a ${pico.horizon_min} min` : 'agora';
+
+  // tenta casar com o relatório real de entrega mesh (mesmo device + horizonte + risco)
+  let entrega = null;
+  try {
+    const resEnt = await fetch('entrega.json', { cache: 'no-store' });
+    if (resEnt.ok) {
+      const entregas = await resEnt.json();
+      entrega = entregas.find(e => e.device_id === pico.device_id && e.horizon_min === pico.horizon_min && e.risk_level === pico.risk_level)
+             || entregas.find(e => e.device_id === pico.device_id) || null;
+    }
+  } catch (e) { /* painel de mesh fica oculto se não achar */ }
+
+  // sinal no statusbar: nº de saltos reais até o gateway, quando disponível
+  const nSaltos = entrega ? entrega.rota.length - 1 : null;
+  document.getElementById('signalBars').innerHTML = [0,1,2,3].map(i =>
+    `<i class="${nSaltos !== null && i < (4 - Math.min(nSaltos,3)) ? 'on' : ''}" style="height:${4 + i*2}px"></i>`
+  ).join('');
+  document.getElementById('signalLabel').textContent = nSaltos !== null ? `LoRa mesh · ${nSaltos} saltos` : 'LoRa mesh';
+
+  const meshHtml = entrega ? `
+    <div class="mesh-block">
+      <p class="label">Entrega via rede mesh</p>
+      <div class="mesh-route-mini">
+        ${entrega.rota.map((no, i) => `<span class="mesh-hop-mini${i === entrega.rota.length-1 ? ' dest' : ''}">${no}</span>${i < entrega.rota.length-1 ? '<span class="mesh-arrow-mini">→</span>' : ''}`).join('')}
+      </div>
+      <div class="mesh-meta">
+        <span>${(entrega.tempo_total_entrega_ms/1000).toFixed(1)}s de latência total</span>
+        <span class="${entrega.status === 'entregue' ? 'status-ok' : 'status-fail'}">${entrega.status === 'entregue' ? '✓ entregue' : '✕ falhou'}</span>
+      </div>
+    </div>` : '';
+
+  document.getElementById('pushArea').innerHTML = `
+    <div class="push" style="background:color-mix(in srgb, ${ui.cor} 14%, white)">
+      <div class="icon" style="background:${ui.cor}">!</div>
+      <div class="body">
+        <div class="row">
+          <span class="sender" style="color:${ui.cor}">Previsão de enchente · Blumenau</span>
+          <span class="time" style="color:${ui.cor}">${horizonte}</span>
+        </div>
+        <p class="msg">${ui.texto.replace('região de referência', localTexto)} Nível previsto: ${pico.sensor_value}${pico.unit}.</p>
+        <div class="loc-line" style="color:${ui.cor}">📍 ${bairro.nome} · a ${distKm.toFixed(1)}km do ponto de referência</div>
+        <button class="expand-btn" id="expandBtn" style="color:${ui.cor}" onclick="
+          this.classList.toggle('open');
+          document.getElementById('detailsPanel').classList.toggle('open');
+        ">Ver detalhes <span class="arrow">▾</span></button>
+        <div class="details" id="detailsPanel">
+          <div class="details-inner">
+            <div class="map-wrap">
+              ${renderMiniMapa(leituras[0].latitude, leituras[0].longitude, bairro, ui.cor)}
+              <p class="map-caption">mapa esquemático (não é cartografia oficial) · bairros geocodificados de referência</p>
+            </div>
+            <div class="info-grid">
+              <div><div class="k">Latitude</div><div class="v">${leituras[0].latitude.toFixed(4)}</div></div>
+              <div><div class="k">Longitude</div><div class="v">${leituras[0].longitude.toFixed(4)}</div></div>
+              <div><div class="k">Altitude</div><div class="v">${leituras[0].altitude_m != null ? leituras[0].altitude_m + 'm' : '—'}</div></div>
+              <div><div class="k">Nó de origem</div><div class="v">${pico.device_id.replace('node-blu-','')}</div></div>
+            </div>
+            ${meshHtml}
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  const hist = leituras.slice().sort((a, b) => (a.horizon_min ?? 0) - (b.horizon_min ?? 0));
+  document.getElementById('historyList').innerHTML = hist.map(p => {
+    const u = RISK_UI[p.risk_level] || RISK_UI.safe;
+    const h = (typeof p.horizon_min === 'number') ? `T+${p.horizon_min}min` : p.timestamp.substring(11, 16);
+    return `<div class="item" style="background:color-mix(in srgb, ${u.cor} 10%, white)">
+      <div class="row"><span class="title" style="color:${u.cor}">${u.titulo}</span><span class="time" style="color:${u.cor}">${h}</span></div>
+      <p>Nível previsto: ${p.sensor_value}${p.unit} — ${u.titulo.toLowerCase()}.</p>
+    </div>`;
+  }).join('');
+
+  document.getElementById('techNote').textContent =
+    `Previsão emitida agora, com base em dado real do U-RNN · ${localTexto} · pico previsto: ${pico.sensor_value}${pico.unit} em ${horizonte} · entrega via rede LoRa/Meshtastic simulada`;
+}
+
+loadAndRender();
+</script>
+</body>
+</html> 
